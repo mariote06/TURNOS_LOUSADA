@@ -8,7 +8,8 @@ import JavaScriptObfuscator from 'javascript-obfuscator';
 
 const PAGES = ['perfil-de-aula.html', 'aula-ao-vivo.html', 'index.html'];
 const COPY = ['sw.js', 'manifest.json', 'manifest-prof.json', 'icon-192.png', 'icon-512.png', 'icon-prof-192.png', 'icon-prof-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'instalar.js', 'logo-sala.png', 'logo-parceiro.png',
-  'ciclista_m.glb', 'ciclista_f.glb', 'bonecos-ajustes.json'];   // corpos dos ciclistas realistas e afinações feitas no editor-bonecos.html (o editor não vai para o site)
+  'ciclista_m.glb', 'ciclista_f.glb', 'bonecos-ajustes.json',
+  'yamnet.tflite', 'yamnet-LICENCA.txt'];   // corpos dos ciclistas realistas e afinações feitas no editor-bonecos.html (o editor não vai para o site) · 🎭 YAMNet (Google, Apache 2.0) para o estilo das músicas no Estúdio
 const OPTIONS = {
   compact: true,
   simplify: true,
@@ -30,10 +31,11 @@ for (const page of PAGES) {
   if (!existsSync(page)) continue;
   let html = readFileSync(page, 'utf8');
   let n = 0;
-  html = html.replace(/<script>([\s\S]*?)<\/script>/g, (all, code) => {
+  // também a caixa da análise de músicas do Estúdio (<script type="text/js-worker">), que corre em workers à parte
+  html = html.replace(/<script( type="text\/js-worker"[^>]*)?>([\s\S]*?)<\/script>/g, (all, attrs, code) => {
     n++;
     const out = JavaScriptObfuscator.obfuscate(code, OPTIONS).getObfuscatedCode();
-    return '<script>' + out.replace(/<\/script/gi, '<\\/script') + '</script>';
+    return '<script' + (attrs || '') + '>' + out.replace(/<\/script/gi, '<\\/script') + '</script>';
   });
   built[page] = html;
   console.log(`${page}: ${n} script(s) ofuscado(s)`);
